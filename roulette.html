@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Рулетка</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #1e1e1e; color: white; }
+        button { margin: 10px; padding: 10px 25px; background: gold; border: none; border-radius: 8px; font-size: 18px; }
+        .wheel { font-size: 40px; margin: 20px; }
+        #results { text-align: left; max-height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>🎰 Рулетка</h1>
+    <div class="wheel" id="wheel">🎲</div>
+    <button onclick="spin()">Крутить</button>
+    <button onclick="duel()">⚔️ Дуэль</button>
+    <h3>Последние игры:</h3>
+    <div id="results">Загрузка...</div>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        const userId = tg.initDataUnsafe?.user?.id;
+
+        // Функция получения данных от бота (при первом открытии)
+        async function loadResults() {
+            // Вместо прямого запроса используем sendData с командой load_results
+            tg.sendData(JSON.stringify({ action: "load_results" }));
+        }
+
+        // Приём данных от бота через mainButton или postEvent (упростим)
+        // Бот отправит сообщение с результатами, а Web App можно обновить, 
+        // но мы используем простой механизм: бот ответит в чат, а Web App закроется.
+        // Для отображения результатов прямо в Web App потребуется сервер, 
+        // поэтому пока покажем результаты из кэша или простой демо.
+
+        function spin() {
+            if (!userId) { alert("Ошибка: пользователь не определён"); return; }
+            tg.sendData(JSON.stringify({ action: "spin", user_id: userId }));
+            tg.close(); // закроем Web App, результат бот пришлёт в чат
+        }
+
+        function duel() {
+            if (!userId) { alert("Ошибка"); return; }
+            // Для дуэли нужно выбрать противника – пока упростим: дуэль самому себе или случайному игроку
+            const opponent = prompt("Введите @username противника (без @):");
+            if (!opponent) return;
+            tg.sendData(JSON.stringify({ action: "duel", user_id: userId, opponent: opponent }));
+            tg.close();
+        }
+
+        // Загружаем при открытии (демо данные)
+        document.getElementById('results').innerHTML = 
+            '<div>— @user1: выиграл 100⭐</div><div>— @user2: проиграл</div>';
+        loadResults(); // отправим запрос боту
+    </script>
+</body>
+</html>
